@@ -358,7 +358,7 @@ public class IdaVCIssuancePluginImplTest {
     }
 
     @Test
-    public void getVerifiableCredentialWithLinkedDataProof_withoutDataModelContext_thenFailNamingMissingVcdm1() {
+    public void getVerifiableCredentialWithLinkedDataProof_withoutDataModelContext_thenFailAsContextWithoutVcdm1() {
         VCRequestDto vcRequestDto = new VCRequestDto();
         vcRequestDto.setFormat("ldp_vc");
         vcRequestDto.setContext(Arrays.asList("https://inji.github.io/inji-config/contexts/mosip-identity-context.json"));
@@ -368,13 +368,13 @@ public class IdaVCIssuancePluginImplTest {
                 idaVCIssuancePlugin.getVerifiableCredentialWithLinkedDataProof(vcRequestDto, "holderId", new HashMap<>()));
 
         Assert.assertEquals(ErrorConstants.VCI_EXCHANGE_FAILED, e.getErrorCode());
-        Assert.assertEquals("vci_exchange_failed -> The credential configuration's context is invalid. The issuer issues https://www.w3.org/2018/credentials/v1 credentials only.",
+        Assert.assertEquals("vci_exchange_failed -> The credential configuration's context does not include https://www.w3.org/2018/credentials/v1, the only context the issuer issues.",
                 e.getMessage());
         Mockito.verifyNoInteractions(restTemplate);
     }
 
     @Test
-    public void getVerifiableCredentialWithLinkedDataProof_withNullContext_thenFailNamingMissingVcdm1() {
+    public void getVerifiableCredentialWithLinkedDataProof_withNullContext_thenFailAsContextMissing() {
         VCRequestDto vcRequestDto = new VCRequestDto();
         vcRequestDto.setFormat("ldp_vc");
         vcRequestDto.setType(Arrays.asList("VerifiableCredential", "MOSIPVerifiableCredential"));
