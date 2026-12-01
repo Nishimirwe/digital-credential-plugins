@@ -58,6 +58,7 @@ public class IdaVCIssuancePluginImpl implements VCIssuancePlugin {
 	public static final String AES_CIPHER_FAILED = "aes_cipher_failed";
 	public static final String NO_UNIQUE_ALIAS = "no_unique_alias";
 	private static final String SUPPORTED_VC_CONTEXT = "https://www.w3.org/2018/credentials/v1";
+	private static final String UNSUPPORTED_VC_CONTEXT = "https://www.w3.org/ns/credentials/v2";
 
 	@Autowired
 	private ObjectMapper objectMapper;
@@ -164,13 +165,21 @@ public class IdaVCIssuancePluginImpl implements VCIssuancePlugin {
 		throw new VCIExchangeException(ErrorConstants.NOT_IMPLEMENTED);
 	}
 
-	// IDA's VCI exchange issues VCDM 1.1 only (@context from its own config, always issuanceDate); update when IDA adds 2.0.
+	// IDA issues VCDM 1.1 only; the use-case context is IDA's own and is not checked here.
 	private void validateContext(List<String> context) throws VCIExchangeException {
-		if (context == null || !context.contains(SUPPORTED_VC_CONTEXT)) {
-			String requested = context == null || context.isEmpty() ? "(none)" : String.join(", ", context);
+		if (context == null) {
 			throw new VCIExchangeException(ErrorConstants.VCI_EXCHANGE_FAILED,
-					"The credential configuration's context " + requested + " is not supported by the issuer. "
+					"The credential configuration's context is missing.");
+		}
+		if (context.contains(UNSUPPORTED_VC_CONTEXT)) {
+			throw new VCIExchangeException(ErrorConstants.VCI_EXCHANGE_FAILED,
+					"The credential configuration's context " + UNSUPPORTED_VC_CONTEXT + " is not supported by the issuer. "
 							+ "It issues " + SUPPORTED_VC_CONTEXT + " credentials only.");
+		}
+		if (!context.contains(SUPPORTED_VC_CONTEXT)) {
+			throw new VCIExchangeException(ErrorConstants.VCI_EXCHANGE_FAILED,
+					"The credential configuration's context is invalid. "
+							+ "The issuer issues " + SUPPORTED_VC_CONTEXT + " credentials only.");
 		}
 	}
 

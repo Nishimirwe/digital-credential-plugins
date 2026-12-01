@@ -324,6 +324,71 @@ public class IdaVCIssuancePluginImplTest {
     }
 
     @Test
+    public void getVerifiableCredentialWithLinkedDataProof_withBothVcdm1AndVcdm2Context_thenFailNamingOnlyVcdm2() {
+        VCRequestDto vcRequestDto = new VCRequestDto();
+        vcRequestDto.setFormat("ldp_vc");
+        vcRequestDto.setContext(Arrays.asList("https://inji.github.io/inji-config/contexts/mosip-identity-context.json",
+                "https://www.w3.org/2018/credentials/v1", "https://www.w3.org/ns/credentials/v2"));
+        vcRequestDto.setType(Arrays.asList("VerifiableCredential", "MOSIPVerifiableCredential"));
+
+        VCIExchangeException e = Assert.assertThrows(VCIExchangeException.class, () ->
+                idaVCIssuancePlugin.getVerifiableCredentialWithLinkedDataProof(vcRequestDto, "holderId", new HashMap<>()));
+
+        Assert.assertEquals(ErrorConstants.VCI_EXCHANGE_FAILED, e.getErrorCode());
+        Assert.assertEquals("vci_exchange_failed -> The credential configuration's context https://www.w3.org/ns/credentials/v2 is not supported by the issuer. It issues https://www.w3.org/2018/credentials/v1 credentials only.",
+                e.getMessage());
+        Mockito.verifyNoInteractions(restTemplate);
+    }
+
+    @Test
+    public void getVerifiableCredentialWithLinkedDataProof_withVcdm2AndUseCaseContext_thenMessageNamesOnlyVcdm2() {
+        VCRequestDto vcRequestDto = new VCRequestDto();
+        vcRequestDto.setFormat("ldp_vc");
+        vcRequestDto.setContext(Arrays.asList("https://inji.github.io/inji-config/contexts/mosip-identity-context.json",
+                "https://www.w3.org/ns/credentials/v2"));
+        vcRequestDto.setType(Arrays.asList("VerifiableCredential", "MOSIPVerifiableCredential"));
+
+        VCIExchangeException e = Assert.assertThrows(VCIExchangeException.class, () ->
+                idaVCIssuancePlugin.getVerifiableCredentialWithLinkedDataProof(vcRequestDto, "holderId", new HashMap<>()));
+
+        Assert.assertEquals(ErrorConstants.VCI_EXCHANGE_FAILED, e.getErrorCode());
+        Assert.assertEquals("vci_exchange_failed -> The credential configuration's context https://www.w3.org/ns/credentials/v2 is not supported by the issuer. It issues https://www.w3.org/2018/credentials/v1 credentials only.",
+                e.getMessage());
+        Mockito.verifyNoInteractions(restTemplate);
+    }
+
+    @Test
+    public void getVerifiableCredentialWithLinkedDataProof_withoutDataModelContext_thenFailNamingMissingVcdm1() {
+        VCRequestDto vcRequestDto = new VCRequestDto();
+        vcRequestDto.setFormat("ldp_vc");
+        vcRequestDto.setContext(Arrays.asList("https://inji.github.io/inji-config/contexts/mosip-identity-context.json"));
+        vcRequestDto.setType(Arrays.asList("VerifiableCredential", "MOSIPVerifiableCredential"));
+
+        VCIExchangeException e = Assert.assertThrows(VCIExchangeException.class, () ->
+                idaVCIssuancePlugin.getVerifiableCredentialWithLinkedDataProof(vcRequestDto, "holderId", new HashMap<>()));
+
+        Assert.assertEquals(ErrorConstants.VCI_EXCHANGE_FAILED, e.getErrorCode());
+        Assert.assertEquals("vci_exchange_failed -> The credential configuration's context is invalid. The issuer issues https://www.w3.org/2018/credentials/v1 credentials only.",
+                e.getMessage());
+        Mockito.verifyNoInteractions(restTemplate);
+    }
+
+    @Test
+    public void getVerifiableCredentialWithLinkedDataProof_withNullContext_thenFailNamingMissingVcdm1() {
+        VCRequestDto vcRequestDto = new VCRequestDto();
+        vcRequestDto.setFormat("ldp_vc");
+        vcRequestDto.setType(Arrays.asList("VerifiableCredential", "MOSIPVerifiableCredential"));
+
+        VCIExchangeException e = Assert.assertThrows(VCIExchangeException.class, () ->
+                idaVCIssuancePlugin.getVerifiableCredentialWithLinkedDataProof(vcRequestDto, "holderId", new HashMap<>()));
+
+        Assert.assertEquals(ErrorConstants.VCI_EXCHANGE_FAILED, e.getErrorCode());
+        Assert.assertEquals("vci_exchange_failed -> The credential configuration's context is missing.",
+                e.getMessage());
+        Mockito.verifyNoInteractions(restTemplate);
+    }
+
+    @Test
     public void getVerifiableCredential_shouldThrowNotImplementedException() {
         try {
             idaVCIssuancePlugin.getVerifiableCredential(new VCRequestDto(), "holderId", Map.of());
